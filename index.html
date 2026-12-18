@@ -700,7 +700,7 @@ footer{margin-top:40px;text-align:center;color:var(--muted);font-size:13px;line-
   <div class="saved-inner">
     <header class="saved-head">
       <h2>保存籤文</h2>
-      <p>求過嘅籤保存喺呢頁；按「下載」可將籤文存入手機，長期保留。</p>
+      <p>求過嘅籤會保存喺呢部機，閂咗App再開都仲喺度；按「下載」可另存文字檔備份。</p>
     </header>
     <div class="page-actions">
       <button class="btn" id="savedBackBtn" type="button">返回籤文</button>
@@ -886,6 +886,9 @@ function cnNum(n){
 }
 var $=function(id){return document.getElementById(id)};
 var state={cat:"流年", drawn:null, saved:[], current:null, currentCat:"", currentSavedId:null};
+try{var _sv=JSON.parse(localStorage.getItem("huang-da-xian-saved-v1")||"[]");
+if(Array.isArray(_sv))state.saved=_sv.filter(function(r){return r&&r.id&&r.n>=1&&r.n<=100});}catch(e){}
+function persistSaved(){try{localStorage.setItem("huang-da-xian-saved-v1",JSON.stringify(state.saved))}catch(e){}}
 
 /* 類別籤筒：十二支籤扇形排開。手指掃過邊支，邊支因應放大（隔籬跟住大細少少），
    放手先揀手指下面嗰支，彈出嚟先入求籤版；掃開去筒身先放手就唔揀。 */
@@ -1466,6 +1469,7 @@ function saveCurrentSign(){
     timeText:now.toLocaleString("zh-HK",{year:"numeric",month:"numeric",day:"numeric",
       hour:"numeric",minute:"2-digit",hour12:true})};
   state.saved.unshift(rec);
+  persistSaved();
   state.currentSavedId=rec.id;
   return rec;
 }
@@ -1508,6 +1512,7 @@ function renderSaved(){
         copyText(signText(rec),"籤文已複製");
       }else if(b.dataset.act==="delete"){
         state.saved=state.saved.filter(function(r){return r.id!==rec.id});
+        persistSaved();
         if(state.currentSavedId===rec.id) state.currentSavedId=null;
         renderSaved();
         toast("已刪除保存籤文");

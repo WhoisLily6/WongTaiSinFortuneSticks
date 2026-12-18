@@ -1,2 +1,2 @@
-# WongTaiSinFortuneSticks
+# 黃大仙靈籤
 心誠則靈 有求必應
